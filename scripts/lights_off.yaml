@@ -16,7 +16,6 @@ lights_off:
           - switch.outlet_e        # desk lights
           - switch.outlet_e_2      # camera lights
           - light.stairs2          # foyer stairs
-          - light.outlet_g         # sunroom tree lights (currently unplugged)
           - group.sunroom_lights
     - if:
         - condition: state

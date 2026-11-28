@@ -36,24 +36,20 @@
           target:
             entity_id: switch.porch
 
-## Sunroom / foyer / tree lights: on when dark (elevation < 10 deg) between
+## Sunroom lights (outlet h): on when dark (elevation < 10 deg) between
 ## 05:30 and midnight, off at sunrise or midnight. Also turned on (with the
 ## cabinet lights) at 05:00 and when someone arrives home between 15:00 and
 ## midnight while it is dark. All "on" paths require someone to be home.
 ## Unlike Node-RED, "off" does not require someone to be home, so lights are
 ## not left on all day when the house is empty at sunrise.
-## light.outlet_g is currently unplugged; continue_on_error keeps the rest working.
 - id: lights_evening_group
-  alias: 'Sunroom, foyer and tree lights follow the sun'
+  alias: 'Sunroom lights follow the sun'
   mode: queued
   max: 5
   variables:
     evening_lights:
       - group.sunroom_lights
-      - light.outlet_g
       - light.outlet_h
-      - switch.outlet_f
-      - switch.outlet_f_2
     cabinet_lights:
       - group.cabinet_lights
   trigger:
@@ -131,6 +127,82 @@
               continue_on_error: true
               target:
                 entity_id: "{{ evening_lights + cabinet_lights }}"
+
+## Foyer tree lights (outlet f): on 06:00 to midnight every day, regardless of presence.
+- id: lights_foyer_schedule
+  alias: 'Foyer tree lights on a daily schedule'
+  description: 'Both outlet f plugs on from 06:00 to midnight; re-applies the correct state on HA start.'
+  mode: restart
+  trigger:
+    - platform: time
+      at: '06:00:00'
+    - platform: time
+      at: '00:00:00'
+    - platform: homeassistant
+      event: start
+  action:
+    - if:
+        - condition: time
+          after: '06:00:00'
+      then:
+        - action: switch.turn_on
+          target:
+            entity_id:
+              - switch.outlet_f
+              - switch.outlet_f_2
+      else:
+        - action: switch.turn_off
+          target:
+            entity_id:
+              - switch.outlet_f
+              - switch.outlet_f_2
+
+## Dining room lamp (outlet g): on 06:00 to midnight while someone is home.
+## sensor.anyone_home reads "home" while guest mode is on.
+- id: lights_dining_schedule
+  alias: 'Dining room lamp on a schedule while home'
+  description: 'Both outlet g plugs on from 06:00 to midnight while someone is home; off when everyone leaves.'
+  mode: restart
+  trigger:
+    - platform: time
+      at: '06:00:00'
+    - platform: time
+      at: '00:00:00'
+    - platform: state
+      entity_id: sensor.anyone_home
+      to:
+        - home
+        - not_home
+    - platform: homeassistant
+      event: start
+  action:
+    - choose:
+        - conditions:
+            - condition: or
+              conditions:
+                - condition: state
+                  entity_id: sensor.anyone_home
+                  state: not_home
+                - condition: not
+                  conditions:
+                    - condition: time
+                      after: '06:00:00'
+          sequence:
+            - action: light.turn_off
+              target:
+                entity_id:
+                  - light.outlet_g
+                  - light.outlet_g_2
+        - conditions:
+            - condition: state
+              entity_id: sensor.anyone_home
+              state: home
+          sequence:
+            - action: light.turn_on
+              target:
+                entity_id:
+                  - light.outlet_g
+                  - light.outlet_g_2
 
 ## Plant lights on from 09:00 to 21:30. The start trigger restores the right
 ## state after a restart (Node-RED's bigtimer "atstart"). switch.outlet_d is

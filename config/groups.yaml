@@ -30,5 +30,4 @@ sunroom_lights:
   name: Sunroom Lights
   all: true
   entities:
-    - light.outlet_g_2
     - light.outlet_h_2

@@ -2789,7 +2789,7 @@
                 {
                   "type": "tile",
                   "entity": "switch.outlet_f",
-                  "name": "Foyer tree lights",
+                  "name": "Foyer tree 1",
                   "icon": "mdi:pine-tree",
                   "color": "amber",
                   "tap_action": {
@@ -2808,8 +2808,46 @@
                 {
                   "type": "tile",
                   "entity": "switch.outlet_f_2",
-                  "name": "Foyer lights",
-                  "icon": "mdi:ceiling-light",
+                  "name": "Foyer tree 2",
+                  "icon": "mdi:pine-tree",
+                  "color": "amber",
+                  "tap_action": {
+                    "action": "toggle"
+                  },
+                  "icon_tap_action": {
+                    "action": "more-info"
+                  },
+                  "hold_action": {
+                    "action": "more-info"
+                  },
+                  "grid_options": {
+                    "columns": 6
+                  }
+                },
+                {
+                  "type": "tile",
+                  "entity": "light.outlet_g",
+                  "name": "Dining lamp left",
+                  "icon": "mdi:lamp",
+                  "color": "amber",
+                  "tap_action": {
+                    "action": "toggle"
+                  },
+                  "icon_tap_action": {
+                    "action": "more-info"
+                  },
+                  "hold_action": {
+                    "action": "more-info"
+                  },
+                  "grid_options": {
+                    "columns": 6
+                  }
+                },
+                {
+                  "type": "tile",
+                  "entity": "light.outlet_g_2",
+                  "name": "Dining lamp right",
+                  "icon": "mdi:lamp",
                   "color": "amber",
                   "tap_action": {
                     "action": "toggle"
@@ -2827,8 +2865,8 @@
                 {
                   "type": "tile",
                   "entity": "light.outlet_h",
-                  "name": "Sunroom lights",
-                  "icon": "mdi:lightbulb-group",
+                  "name": "Sunroom tree left",
+                  "icon": "mdi:pine-tree",
                   "color": "amber",
                   "tap_action": {
                     "action": "toggle"
@@ -2846,8 +2884,8 @@
                 {
                   "type": "tile",
                   "entity": "light.outlet_h_2",
-                  "name": "Sunroom lights 2",
-                  "icon": "mdi:lightbulb",
+                  "name": "Sunroom tree right",
+                  "icon": "mdi:pine-tree",
                   "color": "amber",
                   "tap_action": {
                     "action": "toggle"
@@ -3014,63 +3052,6 @@
                   "type": "heading",
                   "heading": "Offline / unused",
                   "icon": "mdi:power-plug-off"
-                },
-                {
-                  "type": "tile",
-                  "entity": "group.sunroom_lights",
-                  "name": "Sunroom group (old)",
-                  "icon": "mdi:lightbulb-group",
-                  "color": "amber",
-                  "tap_action": {
-                    "action": "toggle"
-                  },
-                  "icon_tap_action": {
-                    "action": "more-info"
-                  },
-                  "hold_action": {
-                    "action": "more-info"
-                  },
-                  "grid_options": {
-                    "columns": 6
-                  }
-                },
-                {
-                  "type": "tile",
-                  "entity": "light.outlet_g",
-                  "name": "Sunroom tree lights",
-                  "icon": "mdi:pine-tree",
-                  "color": "amber",
-                  "tap_action": {
-                    "action": "toggle"
-                  },
-                  "icon_tap_action": {
-                    "action": "more-info"
-                  },
-                  "hold_action": {
-                    "action": "more-info"
-                  },
-                  "grid_options": {
-                    "columns": 6
-                  }
-                },
-                {
-                  "type": "tile",
-                  "entity": "light.outlet_g_2",
-                  "name": "Sunroom light 1",
-                  "icon": "mdi:lightbulb",
-                  "color": "amber",
-                  "tap_action": {
-                    "action": "toggle"
-                  },
-                  "icon_tap_action": {
-                    "action": "more-info"
-                  },
-                  "hold_action": {
-                    "action": "more-info"
-                  },
-                  "grid_options": {
-                    "columns": 6
-                  }
                 },
                 {
                   "type": "tile",
