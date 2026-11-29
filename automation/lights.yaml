@@ -36,39 +36,13 @@
           target:
             entity_id: switch.porch
 
-## Sunroom lights (outlet h): on when dark (elevation < 10 deg) between
-## 05:30 and midnight, off at sunrise or midnight. Also turned on (with the
-## cabinet lights) at 05:00 and when someone arrives home between 15:00 and
-## midnight while it is dark. All "on" paths require someone to be home.
-## Unlike Node-RED, "off" does not require someone to be home, so lights are
-## not left on all day when the house is empty at sunrise.
+## Cabinet lights: on at 05:00, and when someone arrives home between 15:00 and
+## midnight while the sun is below 10 deg. Both require someone to be home.
+## script.lights_off turns them off at midnight.
 - id: lights_evening_group
-  alias: 'Sunroom lights follow the sun'
-  mode: queued
-  max: 5
-  variables:
-    evening_lights:
-      - group.sunroom_lights
-      - light.outlet_h
-    cabinet_lights:
-      - group.cabinet_lights
+  alias: 'Cabinet lights on in the morning and on arrival'
+  mode: single
   trigger:
-    - platform: numeric_state
-      entity_id: sun.sun
-      attribute: elevation
-      below: 10
-      id: dusk
-    - platform: numeric_state
-      entity_id: sun.sun
-      attribute: elevation
-      above: 10
-      id: dawn
-    - platform: time
-      at: '05:30:00'
-      id: window_open
-    - platform: time
-      at: '00:00:00'
-      id: window_close
     - platform: time
       at: '05:00:00'
       id: early
@@ -76,45 +50,16 @@
       entity_id: zone.home
       above: 0
       id: arrive
-  action:
-    - choose:
-        - conditions:
-            - condition: trigger
-              id: [dawn, window_close]
-          sequence:
-            - action: homeassistant.turn_off
-              continue_on_error: true
-              target:
-                entity_id: "{{ evening_lights }}"
-        - conditions:
-            - condition: trigger
-              id: [dusk, window_open]
-            - condition: numeric_state
-              entity_id: zone.home
-              above: 0
-            - condition: numeric_state
-              entity_id: sun.sun
-              attribute: elevation
-              below: 10
-          sequence:
-            - action: homeassistant.turn_on
-              continue_on_error: true
-              target:
-                entity_id: "{{ evening_lights }}"
-        - conditions:
-            - condition: trigger
-              id: early
-            - condition: numeric_state
-              entity_id: zone.home
-              above: 0
-          sequence:
-            - action: homeassistant.turn_on
-              continue_on_error: true
-              target:
-                entity_id: "{{ evening_lights + cabinet_lights }}"
-        - conditions:
-            - condition: trigger
-              id: arrive
+  condition:
+    - condition: numeric_state
+      entity_id: zone.home
+      above: 0
+    - condition: or
+      conditions:
+        - condition: trigger
+          id: early
+        - condition: and
+          conditions:
             - condition: time
               after: '15:00:00'
               before: '23:59:59'
@@ -122,16 +67,16 @@
               entity_id: sun.sun
               attribute: elevation
               below: 10
-          sequence:
-            - action: homeassistant.turn_on
-              continue_on_error: true
-              target:
-                entity_id: "{{ evening_lights + cabinet_lights }}"
+  action:
+    - action: homeassistant.turn_on
+      continue_on_error: true
+      target:
+        entity_id: group.cabinet_lights
 
-## Foyer tree lights (outlet f): on 06:00 to midnight every day, regardless of presence.
+## Tree lights, foyer (outlet f) and sunroom (outlet h): on 06:00 to midnight every day, regardless of presence.
 - id: lights_foyer_schedule
-  alias: 'Foyer tree lights on a daily schedule'
-  description: 'Both outlet f plugs on from 06:00 to midnight; re-applies the correct state on HA start.'
+  alias: 'Tree lights on a daily schedule'
+  description: 'Both plugs on outlets f and h on from 06:00 to midnight; re-applies the correct state on HA start.'
   mode: restart
   trigger:
     - platform: time
@@ -145,17 +90,23 @@
         - condition: time
           after: '06:00:00'
       then:
-        - action: switch.turn_on
+        - action: homeassistant.turn_on
+          continue_on_error: true
           target:
             entity_id:
               - switch.outlet_f
               - switch.outlet_f_2
+              - light.outlet_h
+              - light.outlet_h_2
       else:
-        - action: switch.turn_off
+        - action: homeassistant.turn_off
+          continue_on_error: true
           target:
             entity_id:
               - switch.outlet_f
               - switch.outlet_f_2
+              - light.outlet_h
+              - light.outlet_h_2
 
 ## Dining room lamp (outlet g): on 06:00 to midnight while someone is home.
 ## sensor.anyone_home reads "home" while guest mode is on.

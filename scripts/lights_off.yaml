@@ -16,7 +16,6 @@ lights_off:
           - switch.outlet_e        # desk lights
           - switch.outlet_e_2      # camera lights
           - light.stairs2          # foyer stairs
-          - group.sunroom_lights
     - if:
         - condition: state
           entity_id: input_boolean.guest_mode
