@@ -112,3 +112,49 @@
         icon: 'mdi:ev-plug-type2'
         color: '#43A047'
         url: /lovelace/cars
+
+## Elektra arrives on a weekday and still has a window open 1 hour later.
+- id: elektra_windows_open_after_arrival
+  alias: 'Elektra windows open 1 hour after arriving'
+  description: 'On a weekday arrival, push if Elektra is still home with a window open after 1 hour.'
+  mode: restart
+  trigger:
+    - platform: state
+      entity_id: sensor.elektra_geofence
+      to: 'home'
+  condition:
+    - condition: time
+      weekday: [mon, tue, wed, thu, fri]
+  action:
+    - wait_for_trigger:
+        - platform: state
+          entity_id: binary_sensor.elektra_windows
+          to: 'off'
+      timeout: '01:00:00'
+      continue_on_timeout: true
+    - condition: template
+      value_template: >-
+        {{ is_state('sensor.elektra_geofence', 'home')
+           and is_state('binary_sensor.elektra_windows', 'on') }}
+    - action: script.notify_phones
+      data:
+        audience: jeff
+        title: "🪟 Close Elektra's windows"
+        message: "Elektra got home 1 hour ago and a window is still open."
+        level: active
+        tag: elektra_windows
+        group: cars
+        icon: 'mdi:car-door'
+        color: '#43A047'
+        url: /lovelace/cars
+    - action: script.notify_phones
+      data:
+        audience: brinley
+        title: "🪟 Close Elektra's windows"
+        message: "Elektra got home 1 hour ago and a window is still open."
+        level: "{{ 'critical' if is_state('person.brinley', 'home') else 'active' }}"
+        tag: elektra_windows
+        group: cars
+        icon: 'mdi:car-door'
+        color: '#43A047'
+        url: /lovelace/cars
