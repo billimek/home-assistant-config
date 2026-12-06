@@ -108,11 +108,11 @@
               - light.outlet_h
               - light.outlet_h_2
 
-## Dining room lamp (outlet g): on 06:00 to midnight while someone is home.
+## Dining room lamp (outlet g): on while someone is home, dark (sun below 10 deg) and between 06:00 and midnight.
 ## sensor.anyone_home reads "home" while guest mode is on.
 - id: lights_dining_schedule
-  alias: 'Dining room lamp on a schedule while home'
-  description: 'Both outlet g plugs on from 06:00 to midnight while someone is home; off when everyone leaves.'
+  alias: 'Dining room lamp on when dark while home'
+  description: 'Both outlet g plugs on from 06:00 to midnight while someone is home and the sun is below 10 deg; off otherwise.'
   mode: restart
   trigger:
     - platform: time
@@ -124,36 +124,40 @@
       to:
         - home
         - not_home
+    - platform: numeric_state
+      entity_id: sun.sun
+      attribute: elevation
+      below: 10
+    - platform: numeric_state
+      entity_id: sun.sun
+      attribute: elevation
+      above: 10
     - platform: homeassistant
       event: start
   action:
     - choose:
         - conditions:
-            - condition: or
-              conditions:
-                - condition: state
-                  entity_id: sensor.anyone_home
-                  state: not_home
-                - condition: not
-                  conditions:
-                    - condition: time
-                      after: '06:00:00'
-          sequence:
-            - action: light.turn_off
-              target:
-                entity_id:
-                  - light.outlet_g
-                  - light.outlet_g_2
-        - conditions:
             - condition: state
               entity_id: sensor.anyone_home
               state: home
+            - condition: time
+              after: '06:00:00'
+            - condition: numeric_state
+              entity_id: sun.sun
+              attribute: elevation
+              below: 10
           sequence:
             - action: light.turn_on
               target:
                 entity_id:
                   - light.outlet_g
                   - light.outlet_g_2
+      default:
+        - action: light.turn_off
+          target:
+            entity_id:
+              - light.outlet_g
+              - light.outlet_g_2
 
 ## Plant lights on from 09:00 to 21:30. The start trigger restores the right
 ## state after a restart (Node-RED's bigtimer "atstart"). switch.outlet_d is
