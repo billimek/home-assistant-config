@@ -90,6 +90,11 @@ Since HA 2026.11 the built-in Marketplace (Settings > Marketplace) replaces HACS
 - MQTT entities in `config/mqtt.yaml` must keep a `unique_id`; since 2026.11 an entity without one no longer creates its `device`.
 - Templates should not use `friendly_name`; it is planned for deprecation. Use `entity_name()`, `device_name()`, `area_name()`.
 
+## Google Assistant
+`google_assistant:` in `configuration.yaml` uses the personal cloud-to-cloud project in the Google Home Developer Console (`[test] Home Assistant` in the Google Home app). Google reaches `https://hass.eviljungle.com` through Cloudflare.
+- Keep Cloudflare **Bot Fight Mode** off (Security > Settings) for `eviljungle.com`. It challenges Google's servers, so SYNC, QUERY and EXECUTE never reach HA. Custom WAF rules with a Skip action do not bypass it on the free plan.
+- To diagnose: look in Cloudflare under Analytics > Events, filtered by host, then set `google_assistant` logging to debug, call `google_assistant.request_sync` and check the pod log for `action.devices.SYNC`.
+
 ## Dashboard helpers
 `sensor.attention_items` (state = count, attribute `items`) is built by the macro in `custom_templates/attention.jinja` (low phone/leak/weather-station batteries, toner, fridge door, unplugged cars, tire alerts, stale backup). The Home dashboard's "Needs attention" section is only visible while the count is above 0. Reload macro edits with `homeassistant.reload_custom_templates`.
 
