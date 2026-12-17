@@ -114,3 +114,10 @@ snooze_upstairs_window:
   name: Snooze upstairs window alerts
   icon: mdi:bell-sleep
   restore: true
+
+## Started when the stairs light is turned off by hand while the motion automation has it on (automation/lights_motion.yaml)
+stairs_light_cooldown:
+  name: Stairs light motion cooldown
+  icon: mdi:stairs
+  duration: '00:05:00'
+  restore: true

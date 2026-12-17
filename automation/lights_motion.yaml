@@ -104,6 +104,7 @@
         entity_id: switch.outlet_e
 
 ## Stairs light: 5 minutes on main-level or upstairs motion, but not 22:00-07:00.
+## Turning it off by hand during the 5 minutes starts a 5 minute cooldown with no motion turn-on.
 - id: lights_stairs_on_motion
   alias: 'Stairs light on motion (daytime only)'
   mode: restart
@@ -117,11 +118,27 @@
     - condition: time
       after: '07:00:00'
       before: '22:00:00'
+    - condition: state
+      entity_id: timer.stairs_light_cooldown
+      state: 'idle'
   action:
     - action: light.turn_on
       target:
         entity_id: light.stairs2
-    - delay: '00:05:00'
-    - action: light.turn_off
-      target:
-        entity_id: light.stairs2
+    - wait_for_trigger:
+        - platform: state
+          entity_id: light.stairs2
+          to: 'off'
+      timeout: '00:05:00'
+      continue_on_timeout: true
+    - if:
+        - condition: template
+          value_template: "{{ wait.trigger is none }}"
+      then:
+        - action: light.turn_off
+          target:
+            entity_id: light.stairs2
+      else:
+        - action: timer.start
+          target:
+            entity_id: timer.stairs_light_cooldown
